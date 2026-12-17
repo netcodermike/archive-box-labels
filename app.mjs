@@ -9,12 +9,12 @@ function analyze({prefix,slots,records}) {
     const slot=String(i%slots+1).padStart(2,'0')
     return {id,label:prefix+'-'+box+'-'+slot}
   })
-  return {boxes:Math.ceil(records.length/slots),lastLabel:labels.at(-1)?.label??null,labels}
+  return {freeSlots: (slots - records.length % slots) % slots, boxes:Math.ceil(records.length/slots),lastLabel:labels.at(-1)?.label??null,labels}
 }
 
 try {
   if (process.argv.length !== 3) throw new Error('Usage: node app.mjs input.json')
-  console.log(JSON.stringify(analyze(JSON.parse(readFileSync(process.argv[2], 'utf8')))))
+  console.log(JSON.stringify(analyze(JSON.parse(readFileSync(process.argv[2], 'utf8').replace(/^\uFEFF/, '')))))
 } catch (error) {
   console.error(error.message)
   process.exitCode = 2
